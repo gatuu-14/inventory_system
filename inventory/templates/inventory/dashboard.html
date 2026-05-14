@@ -1,0 +1,82 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Dashboard - Inventory Management{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Products</h3>
+        <div class="stat-number">{{ total_products }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Low Stock Products</h3>
+        <div class="stat-number" style="color: #ffc107;">{{ low_stock_products }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Out of Stock</h3>
+        <div class="stat-number" style="color: #dc3545;">{{ out_of_stock_products }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Inventory Value</h3>
+        <div class="stat-number">${{ total_value|floatformat:2 }}</div>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2>Recent Transactions</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in recent_transactions %}
+                <tr>
+                    <td>{{ transaction.product.name }}</td>
+                    <td>
+                        {% if transaction.transaction_type == 'IN' %}
+                            <span class="badge badge-success">Stock In</span>
+                        {% elif transaction.transaction_type == 'OUT' %}
+                            <span class="badge badge-danger">Stock Out</span>
+                        {% else %}
+                            <span class="badge badge-info">Adjust</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ transaction.quantity }}</td>
+                    <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No transactions yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="card">
+        <h2>Low Stock Alerts</h2>
+        {% for product in low_stock_items %}
+        <div style="padding: 0.5rem; margin-bottom: 0.5rem; background: #fff3cd; border-radius: 5px;">
+            <strong>{{ product.name }}</strong><br>
+            Current Stock: {{ product.quantity }} / Min: {{ product.minimum_stock_level }}
+            <a href="{% url 'update_quantity' product.pk %}" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">Restock</a>
+        </div>
+        {% empty %}
+        <p>No low stock items.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{% url 'product_add' %}" class="btn btn-success">Add New Product</a>
+    <a href="{% url 'product_list' %}" class="btn btn-primary">View All Products</a>
+</div>
+{% endblock %}

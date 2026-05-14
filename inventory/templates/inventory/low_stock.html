@@ -1,0 +1,53 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Low Stock Alerts - Inventory Management{% endblock %}
+
+{% block content %}
+<h1>Stock Alerts</h1>
+
+<div class="grid">
+    <div class="card">
+        <h2>Low Stock Products</h2>
+        {% for product in low_stock_products %}
+        <div style="padding: 1rem; margin-bottom: 1rem; background: #fff3cd; border-radius: 5px;">
+            <strong>{{ product.name }}</strong> (SKU: {{ product.sku }})<br>
+            Current Stock: {{ product.quantity }}<br>
+            Minimum Required: {{ product.minimum_stock_level }}<br>
+            <a href="{% url 'update_quantity' product.pk %}" class="btn btn-primary" style="margin-top: 0.5rem;">Restock Now</a>
+        </div>
+        {% empty %}
+        <p>No low stock products.</p>
+        {% endfor %}
+    </div>
+    
+    <div class="card">
+        <h2>Out of Stock Products</h2>
+        {% for product in out_of_stock_products %}
+        <div style="padding: 1rem; margin-bottom: 1rem; background: #f8d7da; border-radius: 5px;">
+            <strong>{{ product.name }}</strong> (SKU: {{ product.sku }})<br>
+            <a href="{% url 'update_quantity' product.pk %}" class="btn btn-danger" style="margin-top: 0.5rem;">Restock Now</a>
+        </div>
+        {% empty %}
+        <p>No out of stock products.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h2>System Alerts</h2>
+    {% for alert in alerts %}
+    <div style="padding: 1rem; margin-bottom: 1rem; background: #d1ecf1; border-radius: 5px;">
+        <strong>{{ alert.get_alert_type_display }}</strong><br>
+        Product: {{ alert.product.name }}<br>
+        Message: {{ alert.message }}<br>
+        <small>Created: {{ alert.created_at|date:"Y-m-d H:i" }}</small>
+        <form method="post" style="margin-top: 0.5rem;">
+            {% csrf_token %}
+            <button type="submit" name="resolve_alert" value="{{ alert.id }}" class="btn btn-success">Mark Resolved</button>
+        </form>
+    </div>
+    {% empty %}
+    <p>No active alerts.</p>
+    {% endfor %}
+</div>
+{% endblock %}

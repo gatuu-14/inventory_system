@@ -1,0 +1,40 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Login - Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 0 auto;">
+    <h2 style="text-align: center; margin-bottom: 1.5rem;">🔐 Login to Inventory System</h2>
+    
+    <form method="post" style="margin-top: 1.5rem;">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 1rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                Username
+            </label>
+            <input type="text" name="username" required 
+                   style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;">
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                Password
+            </label>
+            <input type="password" name="password" required
+                   style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+            Login
+        </button>
+    </form>
+    
+    <div style="text-align: center; margin-top: 1.5rem;">
+        <p>Don't have an account? Contact administrator.</p>
+        {% if not user.is_authenticated %}
+        <small style="color: #666;">Default admin: python manage.py createsuperuser</small>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Update Stock - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Update Stock: {{ product.name }}</h2>
+    <p>Current Quantity: <strong>{{ product.quantity }}</strong></p>
+    <p>Minimum Stock Level: {{ product.minimum_stock_level }}</p>
+    <p>Maximum Stock Level: {{ product.maximum_stock_level }}</p>
+    
+    <form method="post" style="margin-top: 1.5rem;">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div style="margin-bottom: 1rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                {{ field.label }}
+            </label>
+            {{ field }}
+            {% if field.errors %}
+                <div style="color: #dc3545; margin-top: 0.25rem;">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-success">Update Stock</button>
+            <a href="{% url 'product_list' %}" class="btn btn-warning">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    input, textarea {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1rem;
+    }
+</style>
+{% endblock %}

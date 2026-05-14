@@ -1,0 +1,75 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Transaction History - Inventory Management{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<div class="card">
+    {% if product %}
+        <div style="margin-bottom: 1rem;">
+            <a href="{% url 'product_list' %}" class="btn btn-primary">Back to Products</a>
+            <a href="{% url 'update_quantity' product.pk %}" class="btn btn-success">Update Stock</a>
+        </div>
+    {% endif %}
+    
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Previous Qty</th>
+                    <th>New Qty</th>
+                    <th>User</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.product.name }}</td>
+                    <td>
+                        {% if transaction.transaction_type == 'IN' %}
+                            <span class="badge badge-success">Stock In</span>
+                        {% elif transaction.transaction_type == 'OUT' %}
+                            <span class="badge badge-danger">Stock Out</span>
+                        {% else %}
+                            <span class="badge badge-info">Adjustment</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ transaction.quantity }}</td>
+                    <td>{{ transaction.previous_quantity }}</td>
+                    <td>{{ transaction.new_quantity }}</td>
+                    <td>{{ transaction.user.username|default:"System" }}</td>
+                    <td>{{ transaction.notes|truncatewords:10 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">No transactions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if transactions.has_other_pages %}
+    <div style="margin-top: 1rem; text-align: center;">
+        {% if transactions.has_previous %}
+            <a href="?page=1">&laquo; First</a>
+            <a href="?page={{ transactions.previous_page_number }}">Previous</a>
+        {% endif %}
+        
+        Page {{ transactions.number }} of {{ transactions.paginator.num_pages }}
+        
+        {% if transactions.has_next %}
+            <a href="?page={{ transactions.next_page_number }}">Next</a>
+            <a href="?page={{ transactions.paginator.num_pages }}">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
